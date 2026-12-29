@@ -1,0 +1,38 @@
+name: Database Configuration CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/database-check.yml"
+
+jobs:
+  database-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate database configuration
+        run: |
+          python - <<'PY'
+          import os
+
+          print("Starting application...")
+
+          db_host = os.getenv("DB_HOST")
+
+          if not db_host:
+              raise EnvironmentError(
+                  "DB_HOST environment variable is missing"
+              )
+
+          print("Configuration loaded successfully")
+          PY
